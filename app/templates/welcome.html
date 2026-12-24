@@ -3,7 +3,8 @@
 {% block content %}
 {% if user %}
 <form method="post" class="card login">
-  <h1>Set your password</h1>
+  <h1>Welcome to FrooglePlay!</h1>
+  <h2>Set your password</h2>
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Username <input name="username" value="{{ user.username }}" autocomplete="username" readonly></label>
