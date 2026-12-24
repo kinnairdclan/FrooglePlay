@@ -22,6 +22,8 @@ steps:
       - python -m venv /tmp/venv
       - /tmp/venv/bin/python -m pip install --no-cache-dir --upgrade pip
       - /tmp/venv/bin/pip install --no-cache-dir -r requirements-dev.txt
+      # Playwright's bundled Node needs libatomic, which the slim image lacks
+      - apt-get update && apt-get install -y --no-install-recommends libatomic1
       - /tmp/venv/bin/playwright install --with-deps --only-shell chromium
       - /tmp/venv/bin/python -m app.fetch_ffmpeg
       - /tmp/venv/bin/python -m pytest -q browser_tests --js-fail-under=100
