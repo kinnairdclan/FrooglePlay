@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Tracks · FrooglePlay{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Tracks</h1>
+  <input type="search" id="search" placeholder="Search tracks" aria-label="Search tracks" autocomplete="off">
+  <button class="primary" hx-get="{{ url_for('tracks.new') }}" hx-target="#dialog">New track</button>
+</div>
+<table class="files">
+  <thead><tr><th>Track</th><th class="hide-mobile">Format</th><th class="num hide-mobile">Bitrate</th><th class="num hide-mobile">Size</th><th class="hide-mobile">Added</th><th class="hide-mobile"></th></tr></thead>
+  <tbody id="tracks">
+  {% for track in tracks %}{% include "partials/_track_row.html" %}{% endfor %}
+    {# Always present; CSS shows it only when it's the only row #}
+    <tr class="empty"><td colspan="6" class="muted">No tracks yet. Use “New track” to add one.</td></tr>
+  </tbody>
+</table>
+<p id="no-match" class="muted" role="status" hidden>No tracks match your search.</p>
+{% include "partials/_pager.html" %}
+{% endblock %}

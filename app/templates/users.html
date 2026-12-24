@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Users · FrooglePlay{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Users</h1>
+  <input type="search" id="search" placeholder="Search users" aria-label="Search users" autocomplete="off">
+  <button class="primary" hx-get="{{ url_for('admin.new') }}" hx-target="#dialog">New user</button>
+</div>
+<table class="files">
+  <thead><tr><th>Username</th><th class="num">Tracks</th><th></th></tr></thead>
+  <tbody>
+  {% for user in users %}
+    <tr data-search="{{ user.username }}">
+      <td class="username">{{ user.username }}
+        {% if user.is_admin %}<span class="muted">· Admin</span>{% endif %}
+        {% if not user.password_hash %}<span class="muted">· Hasn't set a password yet</span>{% endif %}</td>
+      <td class="num">{{ user.tracks }}</td>
+      <td class="actions">
+        {% if user.id != g.user.id %}
+        <button class="danger" hx-delete="{{ url_for('admin.delete', user_id=user.id) }}" hx-target="closest tr" hx-swap="outerHTML"
+                hx-confirm="Delete {{ user.username }} and their {{ user.tracks }} track{{ '' if user.tracks == 1 else 's' }}?">Delete</button>
+        {% else %}
+        {# Invisible stand-in so your own row is as tall as the others #}
+        <button class="placeholder" disabled aria-hidden="true">Delete</button>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p id="no-match" class="muted" role="status" hidden>No users match your search.</p>
+{% include "partials/_pager.html" %}
+{% endblock %}

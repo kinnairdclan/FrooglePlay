@@ -1,0 +1,31 @@
+{# app.js reads the data-* attributes to download and convert the track #}
+{% set title = track.custom_title or track.title %}
+<tr id="track-{{ track.id }}" class="track" data-search="{{ title }} {{ track.format }} {{ track.bitrate }} {{ track.artist }} {{ track.album }} {{ track.genre }}"
+    data-source="{{ url_for('tracks.source', track_id=track.id) }}"
+    data-size-url="{{ url_for('tracks.record_size', track_id=track.id) }}"
+    data-title="{{ title }}" data-artist="{{ track.artist }}" data-album="{{ track.album }}" data-genre="{{ track.genre }}" data-format="{{ track.format }}" data-encoder="{{ formats[track.format][1] }}"
+    data-bitrate="{{ track.bitrate }}"{% if autostart %} data-autostart{% endif %}>
+  <td>
+    <div class="track-entry">
+      <a href="{{ track.url }}" target="_blank" rel="noopener"><img class="thumb" src="{{ track.thumbnail_url }}" alt="" width="120" height="68" loading="lazy"></a>
+      <div class="track-info">
+        <div class="track-title"><a href="{{ track.url }}" target="_blank" rel="noopener">{{ title }}</a></div>
+        <div class="track-meta muted">
+          {% if track.artist or track.album or track.genre %}<div class="track-details">{{ [track.artist, track.album, track.genre]|select|join(" · ") }}</div>{% endif %}
+          <div class="show-mobile">{{ formats[track.format][0] }} · {{ track.bitrate }} kbps<span class="size-sep"> · </span><span class="size">{{ track.size|filesize if track.size }}</span></div>
+          <div class="job" hidden><progress></progress> <span role="status"></span></div>
+        </div>
+      </div>
+    </div>
+  </td>
+  <td class="hide-mobile">{{ formats[track.format][0] }}</td>
+  <td class="num hide-mobile">{{ track.bitrate }} kbps</td>
+  <td class="num hide-mobile size">{{ track.size|filesize if track.size }}</td>
+  <td class="hide-mobile">{{ track.created_at|datetime }}</td>
+  <td class="actions">
+    <button data-download>Download</button>
+    <button hx-get="{{ url_for('tracks.edit', track_id=track.id) }}" hx-target="#dialog">Edit</button>
+    <button class="danger" hx-delete="{{ url_for('tracks.delete', track_id=track.id) }}"
+            hx-target="closest tr" hx-swap="outerHTML" hx-confirm="Delete this track?">Delete</button>
+  </td>
+</tr>

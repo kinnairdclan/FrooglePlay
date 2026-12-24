@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FrooglePlay{% endblock %}</title>
+  {# htmx 4: no injected indicator CSS (unused), and leave 4xx/5xx responses unswapped as htmx 2 did #}
+  <meta name="htmx-config" content='{"includeIndicatorCSS": false, "noSwap": [204, 304, "4xx", "5xx"]}'>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" type="module"></script>
+</head>
+<body hx-headers:inherited='{"X-CSRFToken": "{{ csrf_token() }}"}'>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('tracks.index') }}">FrooglePlay
+      {%- if brand_subtitle %} <span class="brand-subtitle">({{ brand_subtitle }})</span>{% endif %}</a>
+    {% if g.user %}
+    <nav>
+      <span class="muted">{{ g.user.username }}</span>
+      <button class="link" hx-get="{{ url_for('auth.change_password') }}" hx-target="#dialog">Password</button>
+      {% if g.user.is_admin %}
+      <a href="{{ url_for('tracks.list_tracks') }}">Tracks</a>
+      <a href="{{ url_for('admin.index') }}">Users</a>
+      {% endif %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="link">Log out</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <dialog id="dialog"></dialog>
+</body>
+</html>

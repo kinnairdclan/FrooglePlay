@@ -1,0 +1,46 @@
+<div class="dialog-body">
+  <h2>{{ "Edit track" if track_id else "New track" }}</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form {% if track_id -%}
+        hx-put="{{ url_for('tracks.update', track_id=track_id) }}" hx-target="#track-{{ track_id }}" hx-swap="outerHTML"
+        {%- else -%}
+        hx-post="{{ url_for('tracks.create') }}" hx-target="#tracks" hx-swap="afterbegin"
+        {%- endif %} hx-disable="find [type=submit]">
+    <label>YouTube URL
+      <input name="url" type="url" value="{{ track.url }}" placeholder="https://www.youtube.com/watch?v=…" required autofocus
+             hx-get="{{ url_for('tracks.preview') }}" hx-trigger="input changed delay:400ms" hx-target="#preview"
+             hx-sync="this:replace" hx-indicator="#preview-loading">
+    </label>
+    {# Editing starts with the saved video; typing a URL looks up the new one #}
+    <div id="preview" class="preview" aria-live="polite">
+      {%- if track.thumbnail_url %}{% with video = track %}{% include "partials/_preview.html" %}{% endwith %}{% endif -%}
+    </div>
+    <div id="preview-loading" class="preview"><div class="thumb"></div><progress aria-label="Looking up video"></progress></div>
+    <label>Format
+      <select name="format">
+        {% for key, (label, _) in formats.items() %}<option value="{{ key }}"{% if key == track.format %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Bitrate
+      <select name="bitrate">
+        {% for rate in bitrates %}<option value="{{ rate }}"{% if rate == track.bitrate %} selected{% endif %}>{{ rate }} kbps</option>{% endfor %}
+      </select>
+    </label>
+    <label><span>Title <span class="muted">(optional)</span></span>
+      <input name="custom_title" value="{{ track.custom_title }}" maxlength="{{ max_tag }}" placeholder="Same as on YouTube">
+    </label>
+    <label><span>Artist <span class="muted">(optional)</span></span>
+      <input name="artist" value="{{ track.artist }}" maxlength="{{ max_tag }}">
+    </label>
+    <label><span>Album <span class="muted">(optional)</span></span>
+      <input name="album" value="{{ track.album }}" maxlength="{{ max_tag }}">
+    </label>
+    <label><span>Genre <span class="muted">(optional)</span></span>
+      <input name="genre" value="{{ track.genre }}" maxlength="{{ max_tag }}">
+    </label>
+    <div class="dialog-actions">
+      <button type="button" data-close-dialog>Cancel</button>
+      <button type="submit" class="primary">Save and download</button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Set your password · FrooglePlay{% endblock %}
+{% block content %}
+{% if user %}
+<form method="post" class="card login">
+  <h1>Set your password</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" value="{{ user.username }}" autocomplete="username" readonly></label>
+  <label>New password <input name="password" type="password" autocomplete="new-password" minlength="{{ min_length }}" required autofocus></label>
+  <label>Repeat password <input name="repeat" type="password" autocomplete="new-password" required></label>
+  <button type="submit" class="primary">Save and log in</button>
+</form>
+{% else %}
+<div class="card login">
+  <h1>This link doesn't work</h1>
+  <p>It may have expired or been used already. Ask whoever sent it for a new one.</p>
+  <a href="{{ url_for('auth.login') }}">Log in</a>
+</div>
+{% endif %}
+{% endblock %}
