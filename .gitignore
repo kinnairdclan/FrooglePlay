@@ -1,0 +1,21 @@
+# Settings and secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database of users and tracks
+/instance/
+
+# Downloaded by app/fetch_ffmpeg.py
+/app/static/ffmpeg/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Coverage
+.coverage
+.coverage.*
+htmlcov/

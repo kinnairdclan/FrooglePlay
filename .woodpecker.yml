@@ -1,0 +1,43 @@
+steps:
+  - name: test
+    image: python:3-slim
+    # Any branch and pull requests (e.g. Dependabot's), so changes are tested
+    # before they reach master. Publishing stays master-only in the build step.
+    when:
+      - event: [push, pull_request, cron, manual]
+    commands:
+      # A venv outside the workspace, so pip doesn't install as root into the system Python
+      - python -m venv /tmp/venv
+      - /tmp/venv/bin/python -m pip install --no-cache-dir --upgrade pip
+      - /tmp/venv/bin/pip install --no-cache-dir -r requirements-dev.txt
+      - /tmp/venv/bin/coverage run -m pytest -q
+      - /tmp/venv/bin/coverage report --fail-under=100
+
+  # The real app in Chromium. Also fails if app.js coverage drops below 100%.
+  - name: browser-test
+    image: python:3-slim
+    when:
+      - event: [push, pull_request, cron, manual]
+    commands:
+      - python -m venv /tmp/venv
+      - /tmp/venv/bin/python -m pip install --no-cache-dir --upgrade pip
+      - /tmp/venv/bin/pip install --no-cache-dir -r requirements-dev.txt
+      - /tmp/venv/bin/playwright install --with-deps --only-shell chromium
+      - /tmp/venv/bin/python -m app.fetch_ffmpeg
+      - /tmp/venv/bin/python -m pytest -q browser_tests --js-fail-under=100
+
+  - name: build
+    image: plugins/docker
+    # Production pulls :latest, so only code on master may publish it. Cron and
+    # manual runs (e.g. scheduled rebuilds for base-image updates) count too.
+    when:
+      - event: [push, cron, manual]
+        branch: master
+    settings:
+      repo: kinnairdclan/froogleplay
+      tags:
+        - latest
+      username:
+        from_secret: dockerhub_username
+      password:
+        from_secret: dockerhub_access_token

@@ -1,0 +1,13 @@
+.venv
+**/__pycache__
+.pytest_cache
+instance
+tests
+browser_tests
+.env
+.git
+.github
+.woodpecker.yml
+.coveragerc
+# The build downloads its own copy
+app/static/ffmpeg
