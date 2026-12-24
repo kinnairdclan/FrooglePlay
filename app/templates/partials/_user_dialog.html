@@ -1,0 +1,25 @@
+<div class="dialog-body">
+{% if link %}
+  {# However this is closed, the list behind it needs to show the new user #}
+  <div data-reload-on-close>
+    <h2>User created</h2>
+    <p>Send <strong>{{ username }}</strong> this link to set their password. It works once and expires in
+      {{ days }} days. It won't be shown again.</p>
+    <div class="copy-row">
+      <input type="text" readonly value="{{ link }}" id="invite-link" aria-label="Set-password link">
+      <button type="button" class="primary copy-btn" data-copy="#invite-link"><span>Copy</span><span>Copied!</span></button>
+    </div>
+    <div class="dialog-actions"><button type="button" data-close-dialog>Done</button></div>
+  </div>
+{% else %}
+  <h2>New user</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form hx-post="{{ url_for('admin.create') }}" hx-target="#dialog" hx-disable="find [type=submit]">
+    <label>Username <input name="username" value="{{ username }}" maxlength="64" autocomplete="off" autocapitalize="none" required autofocus></label>
+    <div class="dialog-actions">
+      <button type="button" data-close-dialog>Cancel</button>
+      <button type="submit" class="primary">Create user</button>
+    </div>
+  </form>
+{% endif %}
+</div>

@@ -1,0 +1,7 @@
+{# What the URL in the track dialog leads to: `video` has a title and thumbnail_url #}
+{% if video %}
+<img class="thumb" src="{{ video.thumbnail_url }}" alt="">
+<div>{{ video.title or "Couldn't look up this video. It may be private or unavailable." }}</div>
+{% elif invalid %}
+<div class="muted">That doesn't look like a link to a YouTube video.</div>
+{% endif %}

@@ -1,0 +1,32 @@
+services:
+  froogleplay:
+    build: .
+    ports:
+      - "8002:8000"   # 8002 so it can run beside the other Froogle apps
+    # Every setting is listed here. Each takes its value from .env (or your shell)
+    # when set there; you can also replace any ${...} with a literal value.
+    # In literal values written here, escape "$" as "$$".
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      FROOGLEPLAY_SUBTITLE: ${FROOGLEPLAY_SUBTITLE:-}
+      FROOGLEPLAY_TRUST_PROXY: ${FROOGLEPLAY_TRUST_PROXY:-0}
+      FROOGLEPLAY_SECURE_COOKIES: ${FROOGLEPLAY_SECURE_COOKIES:-0}
+      # Only for upgrading from the single-login version: becomes the first account
+      FROOGLEPLAY_USERNAME: ${FROOGLEPLAY_USERNAME:-}
+      FROOGLEPLAY_PASSWORD_HASH: ${FROOGLEPLAY_PASSWORD_HASH:-}
+    volumes:
+      - instance:/app/instance   # SQLite database of users and tracks
+    # Hardening: non-root (set in Dockerfile), immutable root filesystem,
+    # no Linux capabilities, no setuid privilege escalation.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  instance:
