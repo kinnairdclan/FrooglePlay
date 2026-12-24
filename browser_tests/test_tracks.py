@@ -40,6 +40,15 @@ def status(track):
     return track.get_by_role("status")
 
 
+def held_request(page, waiting):
+    """The request a route put in `waiting`, which may come after the status changes."""
+    for _ in range(750):  # up to 15 seconds
+        if waiting:
+            return waiting[0]
+        page.wait_for_timeout(20)
+    pytest.fail("The request was never made")
+
+
 @pytest.fixture
 def downloads(page):
     names = []
@@ -127,7 +136,7 @@ def test_preview(page):
     page.route("**/tracks/preview*", waiting.append, times=1)
     url.fill(f"https://youtu.be/{SHORT}")
     expect(page.locator("#preview-loading")).to_be_visible()
-    waiting[0].continue_()
+    held_request(page, waiting).continue_()
     expect(preview).to_have_text("Short song")
     expect(preview.locator("img")).to_have_attribute("src", re.compile(f"/vi/{SHORT}/"))
     expect(page.locator("#preview-loading")).to_be_hidden()
@@ -197,9 +206,10 @@ def test_delete_while_loading_converter(page, downloads):
     page.route("**/ffmpeg-core.wasm", waiting.append, times=1)
     new_track(page, SHORT)
     expect(status(row(page, SHORT))).to_have_text("Loading converter…")
+    held = held_request(page, waiting)
     row(page, SHORT).get_by_role("button", name="Delete").click()
     expect(row(page, SHORT)).to_have_count(0)
-    waiting[0].continue_()
+    held.continue_()
     expect(status(new_track(page, UNSIZED))).to_have_text("Downloaded")
     assert downloads == ["Unsized song.mp3"]
 
@@ -209,9 +219,10 @@ def test_delete_as_the_fetch_fails(page, downloads):
     page.route("**/source", waiting.append, times=1)
     new_track(page, SHORT)
     expect(status(row(page, SHORT))).to_have_text("Contacting YouTube…")
+    held = held_request(page, waiting)
     row(page, SHORT).get_by_role("button", name="Delete").click()
     expect(row(page, SHORT)).to_have_count(0)
-    waiting[0].abort()
+    held.abort()
     expect(status(new_track(page, UNSIZED))).to_have_text("Downloaded")
 
 
