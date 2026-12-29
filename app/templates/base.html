@@ -6,6 +6,7 @@
   <title>{% block title %}FrooglePlay{% endblock %}</title>
   {# htmx 4: no injected indicator CSS (unused), and leave 4xx/5xx responses unswapped as htmx 2 did #}
   <meta name="htmx-config" content='{"includeIndicatorCSS": false, "noSwap": [204, 304, "4xx", "5xx"]}'>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
   <script src="{{ url_for('static', filename='htmx.min.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" type="module"></script>
