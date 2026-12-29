@@ -43,3 +43,29 @@ steps:
         from_secret: dockerhub_username
       password:
         from_secret: dockerhub_access_token
+
+  # Has Portainer pull the new :latest and recreate the container. The token
+  # belongs to Portainer's non-admin "ci" user.
+  - name: deploy
+    image: alpine:3
+    when:
+      - event: [push, cron, manual]
+        branch: master
+    environment:
+      PORTAINER_TOKEN:
+        from_secret: portainer_token
+    commands:
+      - apk add -q --no-cache curl jq
+      - |
+        URL=https://portainer.bearapps.io/api/stacks/59
+        cd /tmp
+        curl -fsS -H "X-API-Key: $PORTAINER_TOKEN" "$URL" -o stack.json
+        curl -fsS -H "X-API-Key: $PORTAINER_TOKEN" "$URL/file" -o file.json
+        # An update replaces the stack's file and variables, so send back the current ones
+        jq -n --slurpfile s stack.json --slurpfile f file.json \
+          '{stackFileContent: $f[0].StackFileContent, env: ($s[0].Env // []), prune: false, pullImage: true}' > body.json
+        curl -fsS --max-time 600 -X PUT -H "X-API-Key: $PORTAINER_TOKEN" -H "Content-Type: application/json" \
+          --data-binary @body.json "$URL?endpointId=$(jq .EndpointId stack.json)" -o result.json
+        # Fails if the reply isn't the updated stack, e.g. a redirect to a login page
+        jq -e .Id result.json > /dev/null
+        echo "Redeployed"
